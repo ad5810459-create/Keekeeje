@@ -614,13 +614,20 @@ export default function App() {
       {/* Top Bar Contract: 3 clean single-row zones */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark */}
+          {/* Zone 1: Brand logo + wordmark */}
           <button
             type="button"
             onClick={() => setActiveView('live')}
-            className="font-display font-extrabold text-xl tracking-tight text-[#007A40] dark:text-emerald-400 whitespace-nowrap shrink-0"
+            className="font-display font-extrabold text-xl tracking-tight text-[#007A40] dark:text-emerald-400 whitespace-nowrap shrink-0 inline-flex items-center gap-2.5"
           >
-            {lang === 'adlam' ? TRANSLATIONS.appName.adlam : TRANSLATIONS.appName.fr}
+            <img
+              src="/assets/aistudio/media_1796487838988_052c9af4_26d393c7.png"
+              alt="Logo keekeeje"
+              className="w-8 h-8 rounded-lg object-cover shrink-0"
+            />
+            <span>
+              {lang === 'adlam' ? TRANSLATIONS.appName.adlam : TRANSLATIONS.appName.fr}
+            </span>
           </button>
 
           {/* Zone 2: 3 single-line navigation links */}

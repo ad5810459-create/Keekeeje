@@ -48,6 +48,7 @@ export function sendBrowserNotification(title: string, body: string): void {
   try {
     new Notification(title, {
       body,
+      icon: '/assets/aistudio/media_1796487838988_052c9af4_26d393c7.png',
       tag: `keekeeje-${Date.now()}`,
     });
   } catch {

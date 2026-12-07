@@ -1,0 +1,17 @@
+{
+  "name": "keekeeje — Bus en temps réel",
+  "short_name": "keekeeje",
+  "description": "Suivez vos bus en temps réel en Français et Poular ADLaM avec horaires RATP et alertes précises.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "/assets/aistudio/media_1796487838988_052c9af4_26d393c7.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
