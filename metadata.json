@@ -1,0 +1,6 @@
+{
+  "name": "keekeeje",
+  "description": "keekeeje — Application de suivi des bus en temps réel inspirée de Transit, en Français et Poular ADLaM, avec horaires RATP et alertes précises.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

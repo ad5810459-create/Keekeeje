@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keekeeje — Bus en temps réel · 𞤳𞤫𞥅𞤳𞤫𞥅𞤶𞤫</title>
+    <meta
+      name="description"
+      content="keekeeje — Application de suivi des bus en temps réel inspirée de Transit, en Français et Poular ADLaM, avec horaires RATP et alertes précises."
+    />
+    <meta property="og:title" content="keekeeje — Bus en temps réel" />
+    <meta
+      property="og:description"
+      content="Suivez vos bus en temps réel en Français et Poular ADLaM avec notifications précises."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('keekeeje_theme_v1');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Adlam:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F6F8FA] dark:bg-slate-950 text-[#111827] dark:text-slate-100 antialiased selection:bg-[#00A859]/15 selection:text-[#007A40] dark:selection:text-emerald-300">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
