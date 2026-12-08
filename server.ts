@@ -3,6 +3,7 @@ import express, { type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { MONTREUIL_STATIC_LINE_REFS, type StopRefMapping } from './serverStopRefs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,12 +13,6 @@ const PRIM_STOP_MONITORING_URL =
   'https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring';
 const IDFM_OPEN_DATA_BASE =
   'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets';
-
-interface StopRefMapping {
-  zdaId: string;
-  arrIds: string[];
-  name: string;
-}
 
 /**
  * Verified official IDFM stop references for RATP Bus 322 (Line IDFM:C01286)
@@ -412,6 +407,7 @@ async function resolveStopMapping(
     { num: '122', code: LINE_122_IDFM_CODE, refs: LINE_122_STOP_REFS },
     { num: '124', code: LINE_124_IDFM_CODE, refs: LINE_124_STOP_REFS },
     { num: '127', code: LINE_127_IDFM_CODE, refs: LINE_127_STOP_REFS },
+    ...MONTREUIL_STATIC_LINE_REFS,
   ];
 
   for (const entry of staticLines) {
@@ -762,8 +758,21 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
+    });
+    app.get('/@vite/client', async (_req: Request, res: Response, next) => {
+      try {
+        const result = await vite.transformRequest('/@vite/client');
+        if (!result) return next();
+        const patched = result.code.replace(
+          'transport.connect(createHMRHandler(handleMessage));',
+          '/* HMR WebSocket disabled */'
+        );
+        res.type('application/javascript').send(patched);
+      } catch (err) {
+        next(err);
+      }
     });
     app.use(vite.middlewares);
   } else {

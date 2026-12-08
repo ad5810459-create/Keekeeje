@@ -55,10 +55,11 @@ export async function fetchIdfmDepartures(
   }
 }
 
-function clockToApproxMinutes(hhmm: string): number {
+function clockToApproxMinutes(hhmm: string, isNightLine = false): number {
   const [h, m] = hhmm.split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return -1;
-  return (h < 4 ? h + 24 : h) * 60 + m;
+  const threshold = isNightLine ? 6 : 4;
+  return (h < threshold ? h + 24 : h) * 60 + m;
 }
 
 /**
@@ -112,12 +113,13 @@ export function mergeLiveAndScheduledDepartures(
 
   const merged: LiveDeparture[] = [...liveList];
 
+  const isNightLine = /-n\d+/i.test(lineId);
   // Fill remaining slots with non-overlapping fallback departures (e.g. next service start)
   for (const sched of scheduledDepartures) {
     if (merged.length >= count) break;
-    const schedMin = clockToApproxMinutes(sched.clockTime);
+    const schedMin = clockToApproxMinutes(sched.clockTime, isNightLine);
     const overlaps = liveList.some((lv) => {
-      const lvMin = clockToApproxMinutes(lv.clockTime);
+      const lvMin = clockToApproxMinutes(lv.clockTime, isNightLine);
       return lvMin !== -1 && schedMin !== -1 && Math.abs(lvMin - schedMin) <= 9;
     });
     if (!overlaps) {

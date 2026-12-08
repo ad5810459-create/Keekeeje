@@ -923,22 +923,22 @@ export const LINE_322: BusLine = {
 /** Optional quick templates when user clicks "+ Ajouter ligne" */
 export const SUGGESTED_RATP_TEMPLATES: Omit<BusLine, 'id' | 'isCustom'>[] = [
   {
-    number: '301',
-    name: 'Bobigny – Pablo Picasso ↔ Val de Fontenay RER',
+    number: '143',
+    name: 'La Courneuve – Aubervilliers RER ↔ Rosny-sous-Bois RER',
     operator: 'RATP',
     fareZone: 'Zone 3–4',
-    color: '#B6BD00',
-    textColor: '#111827',
-    directions: ['Val de Fontenay RER', 'Bobigny – Pablo Picasso'],
+    color: '#0064B0',
+    textColor: '#FFFFFF',
+    directions: ['Rosny-sous-Bois RER', 'La Courneuve – Aubervilliers RER'],
     stops: [
-      { id: '301-1', name: 'Bobigny – Pablo Picasso', city: 'Bobigny', mapX: 16, mapY: 82, minutesFromStart: 0, accessibleUFR: true, connections: [{ type: 'metro', code: 'M5', color: '#FF7E2E', textColor: '#111827' }, { type: 'bus', code: '322', color: '#62B5CE', textColor: '#0B2530' }] },
-      { id: '301-2', name: 'Pont de Bondy', city: 'Bobigny', mapX: 34, mapY: 66, minutesFromStart: 6, accessibleUFR: true },
-      { id: '301-3', name: 'Noisy-le-Sec RER', city: 'Noisy-le-Sec', mapX: 52, mapY: 50, minutesFromStart: 13, accessibleUFR: true, connections: [{ type: 'rer', code: 'RER E', color: '#C779B4', textColor: '#111827' }, { type: 'bus', code: '105', color: '#FF5A00', textColor: '#111827' }] },
-      { id: '301-4', name: 'Rosny-Bois-Perrier RER', city: 'Rosny-sous-Bois', mapX: 70, mapY: 34, minutesFromStart: 21, accessibleUFR: true, connections: [{ type: 'metro', code: 'M11', color: '#704B1C', textColor: '#FFFFFF' }] },
-      { id: '301-5', name: 'Val de Fontenay RER', city: 'Fontenay-sous-Bois', mapX: 86, mapY: 18, minutesFromStart: 31, accessibleUFR: true, connections: [{ type: 'rer', code: 'RER A', color: '#E3051C', textColor: '#FFFFFF' }] },
+      { id: '143-1', name: 'La Courneuve – Aubervilliers RER', city: 'La Courneuve', mapX: 16, mapY: 82, minutesFromStart: 0, accessibleUFR: true, connections: [{ type: 'rer', code: 'RER B', color: '#4B8ED4', textColor: '#FFFFFF' }] },
+      { id: '143-2', name: 'Drancy – Avenir', city: 'Drancy', mapX: 34, mapY: 66, minutesFromStart: 10, accessibleUFR: true },
+      { id: '143-3', name: 'Noisy-le-Sec RER', city: 'Noisy-le-Sec', mapX: 54, mapY: 50, minutesFromStart: 20, accessibleUFR: true, connections: [{ type: 'rer', code: 'RER E', color: '#C779B4', textColor: '#111827' }, { type: 'bus', code: '105', color: '#FF5A00', textColor: '#111827' }] },
+      { id: '143-4', name: 'Rosny-Bois-Perrier RER', city: 'Rosny-sous-Bois', mapX: 72, mapY: 34, minutesFromStart: 28, accessibleUFR: true, connections: [{ type: 'metro', code: 'M11', color: '#704B1C', textColor: '#FFFFFF' }] },
+      { id: '143-5', name: 'Rosny-sous-Bois RER', city: 'Rosny-sous-Bois', mapX: 86, mapY: 18, minutesFromStart: 35, accessibleUFR: true, connections: [{ type: 'rer', code: 'RER E', color: '#C779B4', textColor: '#111827' }] },
     ],
     customFrequency: {
-      firstDeparture: '05:30',
+      firstDeparture: '05:25',
       lastDeparture: '00:50',
       peakMinutes: 10,
       offPeakMinutes: 15,
@@ -946,26 +946,26 @@ export const SUGGESTED_RATP_TEMPLATES: Omit<BusLine, 'id' | 'isCustom'>[] = [
     },
   },
   {
-    number: '129',
-    name: 'Mairie de Montreuil ↔ Porte des Lilas',
+    number: '145',
+    name: 'Église de Pantin ↔ Cimetière de Villemomble',
     operator: 'RATP',
     fareZone: 'Zone 2–3',
     color: '#D52B1E',
     textColor: '#FFFFFF',
-    directions: ['Porte des Lilas', 'Mairie de Montreuil'],
+    directions: ['Cimetière de Villemomble', 'Église de Pantin'],
     stops: [
-      { id: '129-1', name: 'Mairie de Montreuil', city: 'Montreuil', mapX: 18, mapY: 84, minutesFromStart: 0, accessibleUFR: true, connections: [{ type: 'metro', code: 'M9', color: '#B6BD00', textColor: '#111827' }] },
-      { id: '129-2', name: 'Croix de Chavaux', city: 'Montreuil', mapX: 32, mapY: 70, minutesFromStart: 6, accessibleUFR: true },
-      { id: '129-3', name: 'La Noue', city: 'Bagnolet', mapX: 48, mapY: 54, minutesFromStart: 12, accessibleUFR: true },
-      { id: '129-4', name: 'Romainville – Carnot', city: 'Romainville', mapX: 66, mapY: 36, minutesFromStart: 19, accessibleUFR: true, connections: [{ type: 'bus', code: '322', color: '#62B5CE', textColor: '#0B2530' }] },
-      { id: '129-5', name: 'Porte des Lilas', city: 'Paris', mapX: 85, mapY: 18, minutesFromStart: 26, accessibleUFR: true, connections: [{ type: 'metro', code: 'M11', color: '#704B1C', textColor: '#FFF' }] },
+      { id: '145-1', name: 'Église de Pantin', city: 'Pantin', mapX: 18, mapY: 84, minutesFromStart: 0, accessibleUFR: true, connections: [{ type: 'metro', code: 'M5', color: '#FF7E2E', textColor: '#111827' }] },
+      { id: '145-2', name: 'Raymond Queneau – Anatole France', city: 'Pantin', mapX: 34, mapY: 70, minutesFromStart: 6, accessibleUFR: true },
+      { id: '145-3', name: 'Romainville – Carnot', city: 'Romainville', mapX: 52, mapY: 54, minutesFromStart: 13, accessibleUFR: true, connections: [{ type: 'bus', code: '322', color: '#62B5CE', textColor: '#0B2530' }] },
+      { id: '145-4', name: 'Rosny-Bois-Perrier RER', city: 'Rosny-sous-Bois', mapX: 70, mapY: 36, minutesFromStart: 22, accessibleUFR: true, connections: [{ type: 'metro', code: 'M11', color: '#704B1C', textColor: '#FFFFFF' }] },
+      { id: '145-5', name: 'Cimetière de Villemomble', city: 'Villemomble', mapX: 85, mapY: 18, minutesFromStart: 30, accessibleUFR: true },
     ],
     customFrequency: {
       firstDeparture: '05:35',
-      lastDeparture: '01:05',
-      peakMinutes: 11,
-      offPeakMinutes: 16,
-      weekendMinutes: 20,
+      lastDeparture: '00:45',
+      peakMinutes: 12,
+      offPeakMinutes: 18,
+      weekendMinutes: 22,
     },
   },
 ];
@@ -1048,10 +1048,10 @@ export function detectDayCategory(date: Date): DayCategory {
   return 'lun_jeu';
 }
 
-function parseTimeToMinutes(hhmm: string): number {
+function parseTimeToMinutes(hhmm: string, nightThresholdHour = 4): number {
   const [h, m] = hhmm.split(':').map(Number);
-  // Treat 00:xx..03:xx as next service day (24:xx..27:xx)
-  const adjustedH = h < 4 ? h + 24 : h;
+  // Treat early-morning hours as continuation of service day (24:xx..)
+  const adjustedH = h < nightThresholdHour ? h + 24 : h;
   return adjustedH * 60 + m;
 }
 
@@ -1121,6 +1121,7 @@ export function getServiceBoundsForLine(
   lastMin: number;
   firstCarnotMin?: number;
 } {
+  const nightThreshold = line.number.startsWith('N') ? 6 : 4;
   if (line.schedule) {
     const seasonData = line.schedule.seasons[season] ?? line.schedule.seasons.sept_juin;
     const fl =
@@ -1134,9 +1135,11 @@ export function getServiceBoundsForLine(
       firstCarnot: fl.firstCarnot,
       last: fl.last,
       lastNote: fl.lastNote,
-      firstMin: parseTimeToMinutes(fl.first),
-      lastMin: parseTimeToMinutes(fl.last),
-      firstCarnotMin: fl.firstCarnot ? parseTimeToMinutes(fl.firstCarnot) : undefined,
+      firstMin: parseTimeToMinutes(fl.first, nightThreshold),
+      lastMin: parseTimeToMinutes(fl.last, nightThreshold),
+      firstCarnotMin: fl.firstCarnot
+        ? parseTimeToMinutes(fl.firstCarnot, nightThreshold)
+        : undefined,
     };
   }
   const first = line.customFrequency?.firstDeparture || '05:30';
@@ -1144,8 +1147,8 @@ export function getServiceBoundsForLine(
   return {
     first,
     last,
-    firstMin: parseTimeToMinutes(first),
-    lastMin: parseTimeToMinutes(last),
+    firstMin: parseTimeToMinutes(first, nightThreshold),
+    lastMin: parseTimeToMinutes(last, nightThreshold),
   };
 }
 
@@ -1202,8 +1205,9 @@ function buildServiceDayDepartures(
     });
   }
 
-  // Daytime trips from firstMin up to ~21:30
-  const eveningAnchorStart = 21 * 60 + 30;
+  // Daytime trips from firstMin up to ~21:30 (or full Noctilien window when firstMin >= 24h)
+  const isNightService = firstMin >= 24 * 60;
+  const eveningAnchorStart = isNightService ? lastMin : 21 * 60 + 30;
   let cursor = firstMin;
   let idx = 0;
   while (cursor < Math.min(lastMin - 30, eveningAnchorStart) && idx < 100) {
@@ -1289,8 +1293,9 @@ export function getLiveDeparturesForStop(
   const h = useParisTime ? paris.hours : now.getHours();
   const m = useParisTime ? paris.minutes : now.getMinutes();
   const s = useParisTime ? paris.seconds : now.getSeconds();
+  const nightThreshold = line.number.startsWith('N') ? 6 : 4;
   const rawSec = h * 3600 + m * 60 + s;
-  const currentServiceSec = h < 4 ? rawSec + 86400 : rawSec;
+  const currentServiceSec = h < nightThreshold ? rawSec + 86400 : rawSec;
 
   const schedule = buildServiceDayDepartures(line, directionIndex, season, dayCat);
   const results: LiveDeparture[] = [];
@@ -1392,8 +1397,9 @@ export function getLiveVehiclesOnLine(
   const h = useParisTime ? paris.hours : now.getHours();
   const m = useParisTime ? paris.minutes : now.getMinutes();
   const s = useParisTime ? paris.seconds : now.getSeconds();
+  const nightThreshold = line.number.startsWith('N') ? 6 : 4;
   const rawSec = h * 3600 + m * 60 + s;
-  const currentServiceSec = h < 4 ? rawSec + 86400 : rawSec;
+  const currentServiceSec = h < nightThreshold ? rawSec + 86400 : rawSec;
 
   ([0, 1] as DirectionIndex[]).forEach((dir) => {
     const schedule = buildServiceDayDepartures(line, dir, season, dayCat);

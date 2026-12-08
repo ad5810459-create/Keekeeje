@@ -306,7 +306,11 @@ export const AlertManager: React.FC<AlertManagerProps> = ({
               const matchedLine = lines.find((l) => l.id === rule.lineId);
               const badgeText =
                 matchedLine?.textColor ||
-                (rule.lineColor === '#640082' ? '#FFFFFF' : '#0B2530');
+                (['#640082', '#00643C', '#FF1400', '#6E6E00', '#0055C8', '#F04E3B'].includes(
+                  rule.lineColor
+                )
+                  ? '#FFFFFF'
+                  : '#0B2530');
               return (
                 <div
                   key={rule.id}
@@ -396,7 +400,11 @@ export const AlertManager: React.FC<AlertManagerProps> = ({
             {notifications.map((n) => {
               const badgeText =
                 lines.find((l) => l.number === n.lineNumber)?.textColor ||
-                (n.lineColor === '#640082' ? '#FFFFFF' : '#0B2530');
+                (['#640082', '#00643C', '#FF1400', '#6E6E00', '#0055C8', '#F04E3B'].includes(
+                  n.lineColor
+                )
+                  ? '#FFFFFF'
+                  : '#0B2530');
               return (
                 <div
                   key={n.id}

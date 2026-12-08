@@ -33,6 +33,21 @@ import {
 } from './data/line322';
 import { LINE_105 } from './data/line105';
 import { EXTRA_LINES, LINE_122, LINE_124, LINE_127, LINE_76 } from './data/extraLines';
+import {
+  LINE_102,
+  LINE_115,
+  LINE_116,
+  LINE_121,
+  LINE_129,
+  LINE_202,
+  LINE_215,
+  LINE_301,
+  LINE_318,
+  LINE_N16,
+  LINE_N34,
+  LINE_TITUS_1,
+  MONTREUIL_LINES,
+} from './data/montreuilLines';
 import { formatNum, toAdlamDigits, TRANSLATIONS } from './i18n/translations';
 import {
   playTransitChime,
@@ -59,7 +74,26 @@ const STORAGE_LINES_KEY = 'keekeeje_custom_lines_v1';
 const STORAGE_ALERTS_KEY = 'keekeeje_alert_rules_v1';
 const STORAGE_LANG_KEY = 'keekeeje_lang_mode_v1';
 const STORAGE_THEME_KEY = 'keekeeje_theme_v1';
-const BUILTIN_NUMBERS = new Set(['322', '105', '76', '122', '124', '127']);
+const BUILTIN_NUMBERS = new Set([
+  '322',
+  '105',
+  '76',
+  '122',
+  '124',
+  '127',
+  '102',
+  '115',
+  '116',
+  '121',
+  '129',
+  '202',
+  '215',
+  '301',
+  '318',
+  'Titus 1',
+  'N16',
+  'N34',
+]);
 
 export default function App() {
   const [now, setNow] = useState<Date>(() => new Date());
@@ -115,6 +149,7 @@ export default function App() {
       LINE_322,
       LINE_105,
       ...EXTRA_LINES,
+      ...MONTREUIL_LINES,
       ...customLines.filter((l) => !BUILTIN_NUMBERS.has(l.number)),
     ],
     [customLines]
@@ -128,6 +163,18 @@ export default function App() {
     [LINE_122.id]: 0,
     [LINE_124.id]: 0,
     [LINE_127.id]: 0,
+    [LINE_102.id]: 0,
+    [LINE_115.id]: 0,
+    [LINE_116.id]: 0,
+    [LINE_121.id]: 0,
+    [LINE_129.id]: 0,
+    [LINE_202.id]: 0,
+    [LINE_215.id]: 0,
+    [LINE_301.id]: 0,
+    [LINE_318.id]: 0,
+    [LINE_TITUS_1.id]: 0,
+    [LINE_N16.id]: 0,
+    [LINE_N34.id]: 0,
   });
   const [selectedStopByLine, setSelectedStopByLine] = useState<Record<string, string>>({
     [LINE_322.id]: '322-romainville-carnot',
@@ -136,6 +183,18 @@ export default function App() {
     [LINE_122.id]: '122-mairie-de-montreuil',
     [LINE_124.id]: '124-val-de-fontenay-rer',
     [LINE_127.id]: '127-croix-de-chavaux',
+    [LINE_102.id]: '102-croix-de-chavaux-metro',
+    [LINE_115.id]: '115-mairie-de-montreuil-pasteur',
+    [LINE_116.id]: '116-montreuil-boissiere-acacia',
+    [LINE_121.id]: '121-mairie-de-montreuil',
+    [LINE_129.id]: '129-mairie-de-montreuil',
+    [LINE_202.id]: '202-porte-de-montreuil',
+    [LINE_215.id]: '215-place-de-la-porte-de-montreuil',
+    [LINE_301.id]: '301-montreuil-hopital',
+    [LINE_318.id]: '318-les-laitieres',
+    [LINE_TITUS_1.id]: 'titus-1-la-boissiere',
+    [LINE_N16.id]: 'n16-croix-de-chavaux-rouget-de-lisle',
+    [LINE_N34.id]: 'n34-croix-de-chavaux-rouget-de-lisle',
   });
   const [plannedDestinationStopId, setPlannedDestinationStopId] = useState<string | null>(null);
 
@@ -263,12 +322,19 @@ export default function App() {
         })
         .filter((t): t is { line: BusLine; dir: DirectionIndex; stopId: string } => Boolean(t));
 
-      const entries = await Promise.all(
-        targets.map(async ({ line, dir, stopId }) => {
-          const res = await fetchIdfmDepartures(line, stopId, dir);
-          return { key: `${line.id}|${stopId}|${dir}`, res };
-        })
-      );
+      // Fetch in gentle batches of 6 so IDFM PRIM rate limits aren't triggered
+      const entries: Array<{ key: string; res: Awaited<ReturnType<typeof fetchIdfmDepartures>> }> = [];
+      for (let i = 0; i < targets.length; i += 6) {
+        if (cancelled) return;
+        const batch = targets.slice(i, i + 6);
+        const batchResults = await Promise.all(
+          batch.map(async ({ line, dir, stopId }) => {
+            const res = await fetchIdfmDepartures(line, stopId, dir);
+            return { key: `${line.id}|${stopId}|${dir}`, res };
+          })
+        );
+        entries.push(...batchResults);
+      }
 
       if (cancelled) return;
       setLiveIdfmByKey((prev) => {
@@ -781,7 +847,11 @@ export default function App() {
                 backgroundColor: activeToast.lineColor,
                 color:
                   allLines.find((l) => l.number === activeToast.lineNumber)?.textColor ||
-                  (activeToast.lineColor === '#640082' ? '#FFFFFF' : '#0B2530'),
+                  (['#640082', '#00643C', '#FF1400', '#6E6E00', '#0055C8', '#F04E3B'].includes(
+                    activeToast.lineColor
+                  )
+                    ? '#FFFFFF'
+                    : '#0B2530'),
               }}
             >
               {formatNum(activeToast.lineNumber, lang)}
