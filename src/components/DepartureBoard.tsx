@@ -43,7 +43,7 @@ function formatCountdownBadge(dep: LiveDeparture, lang: LanguageMode) {
   const mins = Math.max(1, Math.round(dep.minutesUntil));
   return {
     main: formatNum(mins, lang),
-    unit: lang === 'adlam' ? '𞤸𞤮𞤶' : 'min',
+    unit: lang === 'adlam' ? '𞤸𞤮𞤶' : 'minutes',
     isImminent: mins <= 3,
   };
 }
@@ -97,7 +97,7 @@ export const DepartureBoard: React.FC<DepartureBoardProps> = ({
               style={{ backgroundColor: line.color, color: line.textColor }}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="font-display font-extrabold text-3xl leading-none tracking-tight tabular-nums shrink-0">
+                <div className="font-display font-black text-4xl sm:text-[42px] leading-none tracking-tight tabular-nums shrink-0">
                   {formatNum(line.number, lang)}
                 </div>
                 <div className="min-w-0">
@@ -184,7 +184,7 @@ export const DepartureBoard: React.FC<DepartureBoardProps> = ({
                       </span>
                     </>
                   )}
-                  {nextDep?.isLiveGPS && (
+                  {nextDep?.isLiveGPS ? (
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 text-[#007A40] dark:text-emerald-400 font-semibold">
@@ -192,7 +192,14 @@ export const DepartureBoard: React.FC<DepartureBoardProps> = ({
                         {lang === 'adlam' ? '𞤔𞤮𞥅𞤲𞤭-𞤶𞤮𞥅𞤲𞤭' : 'Temps réel'}
                       </span>
                     </>
-                  )}
+                  ) : nextDep ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
+                        {lang === 'adlam' ? '𞤚𞤢𞤪𞤼𞤭𞥅𞤦𞤵' : 'Théorique'}
+                      </span>
+                    </>
+                  ) : null}
                 </div>
               </div>
 
@@ -208,17 +215,17 @@ export const DepartureBoard: React.FC<DepartureBoardProps> = ({
                         />
                       )}
                       <span
-                        className={`font-mono font-bold tracking-tight tabular-nums ${
+                        className={`font-display font-black leading-none tracking-tight tabular-nums ${
                           countdown.unit
-                            ? 'text-3xl sm:text-4xl text-slate-900 dark:text-white'
-                            : 'text-xl text-[#00A859] dark:text-emerald-400'
+                            ? 'text-4xl sm:text-5xl text-slate-950 dark:text-white'
+                            : 'text-2xl text-[#00A859] dark:text-emerald-400'
                         }`}
                       >
                         {countdown.main}
                       </span>
                     </div>
                     {countdown.unit && (
-                      <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 -mt-0.5">
+                      <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
                         {countdown.unit}
                       </div>
                     )}

@@ -453,14 +453,20 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             <span>{formatNum(visibleVehicles.length, lang)}</span>
             <BiText text={TRANSLATIONS.busCountOnRoute} lang={lang} inline />
           </span>
-          <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-            <Bus className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />
-            <span>Sens opposé</span>
-          </span>
+          {visibleVehicles.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+              <Bus className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />
+              <span>Sens opposé</span>
+            </span>
+          )}
         </div>
 
         <div className="text-slate-500 dark:text-slate-400 tabular-nums">
-          Cliquez sur un arrêt pour calculer l’arrivée exacte
+          {visibleVehicles.length === 0
+            ? lang === 'adlam'
+              ? '𞤐𞤮𞤳𞤳𞤵 𞤶𞤮𞥅𞤲𞤭-𞤶𞤮𞥅𞤲𞤭 𞤢𞤤𞤢𞥄 · 𞤚𞤢𞤪𞤼𞤭𞥅𞤦𞤵 𞤼𞤢𞤸𞤮'
+              : 'Positions temps réel indisponibles · Horaires théoriques'
+            : 'Cliquez sur un arrêt pour calculer l’arrivée exacte'}
         </div>
       </div>
     </div>

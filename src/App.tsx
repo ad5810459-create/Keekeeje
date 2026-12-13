@@ -27,8 +27,8 @@ import {
   detectDayCategory,
   detectSeasonPeriod,
   getLiveDeparturesForStop,
-  getLiveVehiclesOnLine,
   getParisClockParts,
+  getVerifiedLiveVehiclesOnLine,
   LINE_322,
 } from './data/line322';
 import { LINE_105 } from './data/line105';
@@ -314,13 +314,19 @@ export default function App() {
     let cancelled = false;
 
     const refreshAllActive = async () => {
-      const targets = allLines
+      const targets: Array<{ line: BusLine; dir: DirectionIndex; stopId: string }> = allLines
         .map((line) => {
           const dir: DirectionIndex = directionsByLine[line.id] ?? 0;
           const stopId = selectedStopByLine[line.id] || line.stops[0]?.id;
           return stopId ? { line, dir, stopId } : null;
         })
         .filter((t): t is { line: BusLine; dir: DirectionIndex; stopId: string } => Boolean(t));
+
+      // Also fetch opposite direction for the active selected line so both map directions stay live
+      const activeOppDir: DirectionIndex = selectedDir === 0 ? 1 : 0;
+      if (selectedStopId) {
+        targets.push({ line: selectedLine, dir: activeOppDir, stopId: selectedStopId });
+      }
 
       // Fetch in gentle batches of 6 so IDFM PRIM rate limits aren't triggered
       const entries: Array<{ key: string; res: Awaited<ReturnType<typeof fetchIdfmDepartures>> }> = [];
@@ -354,7 +360,7 @@ export default function App() {
       cancelled = true;
       window.clearInterval(poll);
     };
-  }, [allLines, directionsByLine, selectedStopByLine]);
+  }, [allLines, directionsByLine, selectedStopByLine, selectedLine, selectedDir, selectedStopId]);
 
   // Compute live IDFM PRIM departures merged with service fallback
   const departuresByLine = useMemo(() => {
@@ -397,11 +403,49 @@ export default function App() {
     liveIdfmByKey,
   ]);
 
-  // Compute scheduled vehicle progress along the line
-  const liveVehicles = useMemo(
-    () => getLiveVehiclesOnLine(selectedLine, now, season, dayCat, useParisTime),
-    [selectedLine, now, season, dayCat, useParisTime]
-  );
+  // Compute map vehicle markers strictly from verified real-time IDFM departures (no phantom buses)
+  const liveVehicles = useMemo(() => {
+    const oppDir: DirectionIndex = selectedDir === 0 ? 1 : 0;
+    const oppLiveKey = `${selectedLine.id}|${selectedStopId}|${oppDir}`;
+    const oppScheduled = selectedStopId
+      ? getLiveDeparturesForStop(
+          selectedLine,
+          selectedStopId,
+          oppDir,
+          now,
+          season,
+          dayCat,
+          4,
+          useParisTime
+        )
+      : [];
+    const oppDeps = selectedStopId
+      ? mergeLiveAndScheduledDepartures(
+          liveIdfmByKey[oppLiveKey],
+          oppScheduled,
+          selectedLine.id,
+          selectedStopId,
+          oppDir,
+          now,
+          4
+        )
+      : [];
+
+    return getVerifiedLiveVehiclesOnLine(selectedLine, {
+      [selectedDir]: departuresByLine[selectedLine.id] || [],
+      [oppDir]: oppDeps,
+    });
+  }, [
+    selectedLine,
+    selectedDir,
+    selectedStopId,
+    departuresByLine,
+    liveIdfmByKey,
+    now,
+    season,
+    dayCat,
+    useParisTime,
+  ]);
 
   // Filter lines & stops by search query
   const filteredLines = useMemo(() => {

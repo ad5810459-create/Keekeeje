@@ -616,8 +616,17 @@ function matchesDirection(
   const cand = normalizeLabel(`${visit.destinationName} ${visit.directionName}`);
   if (!cand) return true;
 
-  const targetTokens = target.split(' ').filter((w) => w.length >= 4);
-  const oppositeTokens = opposite.split(' ').filter((w) => w.length >= 4);
+  const rawTarget = target.split(' ').filter((w) => w.length >= 4);
+  const rawOpposite = opposite.split(' ').filter((w) => w.length >= 4);
+
+  const oppositeSet = new Set(rawOpposite);
+  const targetSet = new Set(rawTarget);
+
+  const uniqueTarget = rawTarget.filter((w) => !oppositeSet.has(w));
+  const uniqueOpposite = rawOpposite.filter((w) => !targetSet.has(w));
+
+  const targetTokens = uniqueTarget.length > 0 ? uniqueTarget : rawTarget;
+  const oppositeTokens = uniqueOpposite.length > 0 ? uniqueOpposite : rawOpposite;
 
   const hitsTarget = targetTokens.some((tok) => cand.includes(tok));
   const hitsOpposite = oppositeTokens.some((tok) => cand.includes(tok));

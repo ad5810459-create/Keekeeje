@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpDown,
   Bell,
+  Bus,
   Clock,
   Flag,
   MapPin,
@@ -718,19 +719,21 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({
                     </div>
                   </div>
 
-                  {/* Transit-style horizontal countdown tiles */}
+                  {/* Transit-style horizontal countdown tiles with large bold numbers */}
                   {opt.firstLeg.departures.length > 0 && (
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-2.5">
                       {opt.firstLeg.departures.slice(0, 3).map((d, idx) => {
                         const waitMin = Math.max(0, Math.round(d.minutesUntil));
                         const isFirst = idx === 0;
+                        const isFar = waitMin > 120;
+                        const isPlanned = !d.isLiveGPS;
                         return (
                           <div
                             key={d.id}
-                            className={`rounded-xl px-2.5 py-2 text-center border ${
+                            className={`relative rounded-2xl px-2 py-3.5 sm:py-4 flex flex-col items-center justify-center text-center min-h-[108px] sm:min-h-[118px] border ${
                               isFirst
-                                ? 'border-transparent'
-                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+                                ? 'border-transparent shadow-sm'
+                                : 'bg-slate-100 dark:bg-slate-800/95 border-slate-200 dark:border-slate-700 text-slate-950 dark:text-white'
                             }`}
                             style={
                               isFirst
@@ -741,49 +744,84 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({
                                 : undefined
                             }
                           >
+                            {timeMode === 'now' && d.isLiveGPS && (
+                              <Radio
+                                className="w-3.5 h-3.5 opacity-75 absolute top-2 right-2 pointer-events-none"
+                                aria-label="Temps réel IDFM"
+                              />
+                            )}
+
                             {timeMode === 'now' ? (
-                              waitMin > 120 ? (
+                              isFar ? (
                                 <>
-                                  <div className="font-mono font-extrabold text-base leading-tight tabular-nums">
+                                  <div className="font-display font-black text-2xl sm:text-[28px] leading-none tracking-tight tabular-nums">
                                     {formatNum(d.clockTime, lang)}
                                   </div>
-                                  <div className="text-[10px] font-semibold opacity-80 leading-tight">
-                                    {lang === 'adlam' ? '𞤆𞤤𞤢𞤲𞤭𞤬𞤭𞤴𞤫 (𞤶𞤢𞤲𞤺𞤮)' : 'Planifié (demain)'}
+                                  <div
+                                    className="mt-2 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider leading-none"
+                                    style={
+                                      isFirst
+                                        ? {
+                                            backgroundColor: 'rgba(0,0,0,0.14)',
+                                            color: opt.firstLeg.line.textColor,
+                                          }
+                                        : {
+                                            backgroundColor: opt.firstLeg.line.color,
+                                            color: opt.firstLeg.line.textColor,
+                                          }
+                                    }
+                                  >
+                                    {lang === 'adlam' ? '𞤆𞤤𞤢𞤲𞤭𞤬𞤭𞤴𞤫' : 'Planifié'}
                                   </div>
                                 </>
                               ) : (
                                 <>
-                                  <div className="font-mono font-extrabold text-xl leading-tight tabular-nums inline-flex items-center justify-center gap-1">
-                                    <span>
-                                      {waitMin === 0
-                                        ? lang === 'adlam'
-                                          ? '𞤐𞤺𞤮 𞤶𞤮𞤼𞤼𞤭𞥅'
-                                          : 'À quai'
-                                        : formatNum(waitMin, lang)}
-                                    </span>
-                                    {d.isLiveGPS && (
-                                      <Radio
-                                        className="w-3 h-3 opacity-80 shrink-0"
-                                        aria-label="Temps réel IDFM"
-                                      />
-                                    )}
+                                  <div
+                                    className={`font-display font-black leading-none tracking-tight tabular-nums ${
+                                      waitMin === 0
+                                        ? 'text-xl sm:text-2xl'
+                                        : 'text-4xl sm:text-[44px]'
+                                    }`}
+                                  >
+                                    {waitMin === 0
+                                      ? lang === 'adlam'
+                                        ? '𞤐𞤺𞤮 𞤶𞤮𞤼𞤼𞤭𞥅'
+                                        : 'À quai'
+                                      : formatNum(waitMin, lang)}
                                   </div>
-                                  <div className="text-[10px] font-semibold opacity-80 leading-tight">
+                                  <div className="text-xs font-semibold opacity-80 leading-tight mt-1 tabular-nums">
                                     {waitMin === 0
                                       ? formatNum(d.clockTime, lang)
-                                      : `${lang === 'adlam' ? '𞤸𞤮𞤶' : 'min'} · ${formatNum(
-                                          d.clockTime,
-                                          lang
-                                        )}`}
+                                      : lang === 'adlam'
+                                      ? '𞤸𞤮𞤶'
+                                      : 'minutes'}
                                   </div>
+                                  {isPlanned && (
+                                    <div
+                                      className="mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider leading-none"
+                                      style={
+                                        isFirst
+                                          ? {
+                                              backgroundColor: 'rgba(0,0,0,0.14)',
+                                              color: opt.firstLeg.line.textColor,
+                                            }
+                                          : {
+                                              backgroundColor: opt.firstLeg.line.color,
+                                              color: opt.firstLeg.line.textColor,
+                                            }
+                                      }
+                                    >
+                                      {lang === 'adlam' ? '𞤆𞤤𞤢𞤲𞤭𞤬𞤭𞤴𞤫' : 'Planifié'}
+                                    </div>
+                                  )}
                                 </>
                               )
                             ) : (
                               <>
-                                <div className="font-mono font-extrabold text-base leading-tight tabular-nums">
+                                <div className="font-display font-black text-2xl sm:text-[28px] leading-none tracking-tight tabular-nums">
                                   {formatNum(d.clockTime, lang)}
                                 </div>
-                                <div className="text-[10px] font-semibold opacity-80 leading-tight">
+                                <div className="text-[11px] font-semibold opacity-80 leading-tight mt-1.5 tabular-nums">
                                   {lang === 'adlam' ? '𞤇𞤫𞤴𞤣.' : 'Fréq.'}{' '}
                                   {formatNum(d.headwayRangeText, lang)}
                                 </div>
@@ -796,34 +834,37 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({
                   )}
 
                   {/* Line & Direction + Origin -> Destination Thermometer */}
-                  <div className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/80 p-3 space-y-2.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="px-2 py-0.5 rounded-lg font-display font-bold text-sm tabular-nums shrink-0"
-                        style={{
-                          backgroundColor: opt.firstLeg.line.color,
-                          color: opt.firstLeg.line.textColor,
-                        }}
-                      >
-                        {formatNum(opt.firstLeg.line.number, lang)}
-                      </span>
-                      {opt.secondLeg && (
-                        <>
-                          <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span
-                            className="px-2 py-0.5 rounded-lg font-display font-bold text-sm tabular-nums shrink-0"
-                            style={{
-                              backgroundColor: opt.secondLeg.line.color,
-                              color: opt.secondLeg.line.textColor,
-                            }}
-                          >
-                            {formatNum(opt.secondLeg.line.number, lang)}
-                          </span>
-                        </>
-                      )}
-                      <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                  <div className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/80 p-3.5 space-y-2.5">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <Bus className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
+                        <span
+                          className="px-3 py-1 rounded-xl font-display font-black text-2xl sm:text-3xl leading-none tracking-tight tabular-nums shrink-0"
+                          style={{
+                            backgroundColor: opt.firstLeg.line.color,
+                            color: opt.firstLeg.line.textColor,
+                          }}
+                        >
+                          {formatNum(opt.firstLeg.line.number, lang)}
+                        </span>
+                        {opt.secondLeg && (
+                          <>
+                            <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+                            <span
+                              className="px-2.5 py-1 rounded-xl font-display font-black text-xl sm:text-2xl leading-none tracking-tight tabular-nums shrink-0"
+                              style={{
+                                backgroundColor: opt.secondLeg.line.color,
+                                color: opt.secondLeg.line.textColor,
+                              }}
+                            >
+                              {formatNum(opt.secondLeg.line.number, lang)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate">
                         → {opt.firstLeg.line.directions[opt.firstLeg.directionIndex]}
-                      </span>
+                      </div>
                     </div>
 
                     <div className="space-y-1.5">

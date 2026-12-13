@@ -111,6 +111,11 @@ export const GoModeBanner: React.FC<GoModeBannerProps> = ({
             {lang === 'adlam' ? '𞤄𞤵𞤧' : 'Bus'}{' '}
             {formatNum(liveDeparture?.vehicleId || trip.vehicleId, lang)} ·{' '}
             {liveDeparture?.clockTime ? formatNum(liveDeparture.clockTime, lang) : '--:--'}
+            {!liveDeparture?.isLiveGPS && (
+              <span className="ml-1.5 px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-semibold">
+                {lang === 'adlam' ? '𞤚𞤢𞤪𞤼𞤭𞥅𞤦𞤵' : 'Théorique'}
+              </span>
+            )}
           </div>
         </div>
 

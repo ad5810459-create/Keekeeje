@@ -1473,3 +1473,80 @@ export function getLiveVehiclesOnLine(
   return vehicles;
 }
 
+/**
+ * Projects ONLY verified real-time IDFM vehicles (`isLiveGPS === true`) onto the line route.
+ * Returns an empty array when live IDFM data is unavailable so the map never invents phantom buses.
+ */
+export function getVerifiedLiveVehiclesOnLine(
+  line: BusLine,
+  liveDeparturesByDir: Partial<Record<DirectionIndex, LiveDeparture[]>>
+): LiveVehicle[] {
+  const vehicles: LiveVehicle[] = [];
+  const totalStops = line.stops.length;
+  if (totalStops < 2) return vehicles;
+
+  const totalDuration = line.stops[totalStops - 1].minutesFromStart || 30;
+  const seenIds = new Set<string>();
+
+  ([0, 1] as DirectionIndex[]).forEach((dir) => {
+    const deps = liveDeparturesByDir[dir] || [];
+    for (const dep of deps) {
+      if (!dep.isLiveGPS) continue;
+      const stopIdx = line.stops.findIndex((s) => s.id === dep.stopId);
+      if (stopIdx === -1) continue;
+
+      const offsetMin = getStopOffsetMinutes(line, stopIdx, dir);
+      const waitMin = Math.max(0, dep.minutesUntil);
+      const elapsedMin = offsetMin - waitMin;
+
+      if (elapsedMin < -0.5 || elapsedMin > totalDuration) continue;
+      const clampedElapsed = Math.max(0, Math.min(totalDuration, elapsedMin));
+
+      let progress = dir === 0 ? 0 : totalStops - 1;
+      let nextStopIdx = stopIdx;
+
+      if (dep.vehicleAtStop) {
+        progress = stopIdx;
+        nextStopIdx = stopIdx;
+      } else if (dir === 0) {
+        for (let i = 0; i < totalStops - 1; i++) {
+          const s0 = line.stops[i].minutesFromStart;
+          const s1 = line.stops[i + 1].minutesFromStart;
+          if (clampedElapsed >= s0 && clampedElapsed <= s1) {
+            const segLen = Math.max(0.5, s1 - s0);
+            progress = i + (clampedElapsed - s0) / segLen;
+            nextStopIdx = i + 1;
+            break;
+          }
+        }
+      } else {
+        for (let i = totalStops - 1; i > 0; i--) {
+          const s0 = totalDuration - line.stops[i].minutesFromStart;
+          const s1 = totalDuration - line.stops[i - 1].minutesFromStart;
+          if (clampedElapsed >= s0 && clampedElapsed <= s1) {
+            const segLen = Math.max(0.5, s1 - s0);
+            progress = i - (clampedElapsed - s0) / segLen;
+            nextStopIdx = i - 1;
+            break;
+          }
+        }
+      }
+
+      const vKey = `${dir}-${dep.vehicleId}-${dep.clockTime}`;
+      if (seenIds.has(vKey)) continue;
+      seenIds.add(vKey);
+
+      vehicles.push({
+        id: dep.vehicleId || vKey,
+        lineId: line.id,
+        directionIndex: dir,
+        stopProgress: progress,
+        nextStopId: line.stops[nextStopIdx].id,
+        etaNextStopMin: Math.round(waitMin * 10) / 10,
+      });
+    }
+  });
+
+  return vehicles;
+}
+
