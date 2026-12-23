@@ -3,7 +3,7 @@ import express, { type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { MONTREUIL_STATIC_LINE_REFS, type StopRefMapping } from './serverStopRefs';
+import { MONTREUIL_STATIC_LINE_REFS, type StopRefMapping } from './serverStopRefs.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -334,6 +334,7 @@ const dynamicLineCache = new Map<
   CacheEntry<{ lineCode: string; stopsByNormalizedName: Map<string, StopRefMapping> }>
 >();
 const monitoringCache = new Map<string, CacheEntry<IdfmLiveVisit[]>>();
+let primRateLimitedUntil = 0;
 
 function normalizeLabel(input: string): string {
   return input
@@ -490,6 +491,15 @@ async function fetchPrimStopMonitoring(
     return { ok: true, status: 200, visits: cached.data };
   }
 
+  if (Date.now() < primRateLimitedUntil) {
+    return {
+      ok: false,
+      status: 429,
+      visits: [],
+      errorText: 'IDFM PRIM rate-limit cooldown',
+    };
+  }
+
   const url = new URL(PRIM_STOP_MONITORING_URL);
   url.searchParams.set('MonitoringRef', monitoringRef);
   if (lineCode) {
@@ -506,6 +516,9 @@ async function fetchPrimStopMonitoring(
   });
 
   if (!response.ok) {
+    if (response.status === 429) {
+      primRateLimitedUntil = Date.now() + 60 * 1000;
+    }
     const errText = await response.text().catch(() => '');
     return {
       ok: false,
@@ -599,7 +612,7 @@ async function fetchPrimStopMonitoring(
   }
 
   monitoringCache.set(cacheKey, {
-    expiresAt: Date.now() + 25 * 1000,
+    expiresAt: Date.now() + 55 * 1000,
     data: visits,
   });
 
@@ -711,7 +724,10 @@ async function startServer() {
       }
 
       // 2. Fallback to individual boarding quay StopPoint(s) if StopArea had no visits
-      if (combinedVisits.length === 0 && mapping.arrIds.length > 0) {
+      // (skip fallback requests when PRIM returned 429/401/403 to avoid amplifying rate limits)
+      const isAuthOrQuotaError =
+        lastErrorStatus === 429 || lastErrorStatus === 401 || lastErrorStatus === 403;
+      if (combinedVisits.length === 0 && !isAuthOrQuotaError && mapping.arrIds.length > 0) {
         for (const arrId of mapping.arrIds.slice(0, 2)) {
           const quayRef = `STIF:StopPoint:Q:${arrId}:`;
           const quayResult = await fetchPrimStopMonitoring(quayRef, lineCode, apiKey);
@@ -720,6 +736,7 @@ async function startServer() {
             combinedVisits.push(...quayResult.visits);
           } else if (!quayResult.ok) {
             lastErrorStatus = quayResult.status;
+            if (quayResult.status === 429) break;
           }
         }
       }

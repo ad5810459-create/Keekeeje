@@ -309,58 +309,80 @@ export default function App() {
   const selectedStopId: string =
     selectedStopByLine[selectedLine.id] || selectedLine.stops[0]?.id || '';
 
-  // Poll live IDFM PRIM departures for active stop+direction every 30s
+  // Poll live IDFM PRIM departures ONLY for the stop & direction currently viewed
+  // (zero background polling of other lines/stops; pauses automatically when hidden)
   useEffect(() => {
+    if (activeView !== 'live' && !activeGoTrip) return;
     let cancelled = false;
 
-    const refreshAllActive = async () => {
-      const targets: Array<{ line: BusLine; dir: DirectionIndex; stopId: string }> = allLines
-        .map((line) => {
-          const dir: DirectionIndex = directionsByLine[line.id] ?? 0;
-          const stopId = selectedStopByLine[line.id] || line.stops[0]?.id;
-          return stopId ? { line, dir, stopId } : null;
+    const refreshCurrentStop = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+
+      const targets: Array<{ line: BusLine; dir: DirectionIndex; stopId: string }> = [];
+      if (activeView === 'live' && selectedStopId) {
+        targets.push({ line: selectedLine, dir: selectedDir, stopId: selectedStopId });
+      }
+      if (activeGoTrip) {
+        const goLine = allLines.find((l) => l.id === activeGoTrip.lineId);
+        if (goLine && activeGoTrip.boardingStopId) {
+          targets.push({
+            line: goLine,
+            dir: activeGoTrip.directionIndex,
+            stopId: activeGoTrip.boardingStopId,
+          });
+        }
+      }
+
+      const seenKeys = new Set<string>();
+      const uniqueTargets = targets.filter((t) => {
+        const key = `${t.line.id}|${t.stopId}|${t.dir}`;
+        if (seenKeys.has(key)) return false;
+        seenKeys.add(key);
+        return true;
+      });
+      if (uniqueTargets.length === 0) return;
+
+      const entries = await Promise.all(
+        uniqueTargets.map(async ({ line, dir, stopId }) => {
+          const res = await fetchIdfmDepartures(line, stopId, dir);
+          return { key: `${line.id}|${stopId}|${dir}`, res };
         })
-        .filter((t): t is { line: BusLine; dir: DirectionIndex; stopId: string } => Boolean(t));
-
-      // Also fetch opposite direction for the active selected line so both map directions stay live
-      const activeOppDir: DirectionIndex = selectedDir === 0 ? 1 : 0;
-      if (selectedStopId) {
-        targets.push({ line: selectedLine, dir: activeOppDir, stopId: selectedStopId });
-      }
-
-      // Fetch in gentle batches of 6 so IDFM PRIM rate limits aren't triggered
-      const entries: Array<{ key: string; res: Awaited<ReturnType<typeof fetchIdfmDepartures>> }> = [];
-      for (let i = 0; i < targets.length; i += 6) {
-        if (cancelled) return;
-        const batch = targets.slice(i, i + 6);
-        const batchResults = await Promise.all(
-          batch.map(async ({ line, dir, stopId }) => {
-            const res = await fetchIdfmDepartures(line, stopId, dir);
-            return { key: `${line.id}|${stopId}|${dir}`, res };
-          })
-        );
-        entries.push(...batchResults);
-      }
+      );
 
       if (cancelled) return;
       setLiveIdfmByKey((prev) => {
         const next = { ...prev };
         for (const { key, res } of entries) {
-          if (res.configured) {
-            next[key] = res.departures;
+          if (!res.configured) continue;
+          if (res.errorStatus === 429 && prev[key] && prev[key].length > 0) {
+            continue;
           }
+          next[key] = res.departures;
         }
         return next;
       });
     };
 
-    refreshAllActive();
-    const poll = window.setInterval(refreshAllActive, 30_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshCurrentStop();
+      }
+    };
+
+    void refreshCurrentStop();
+    const activePoll = window.setInterval(() => {
+      void refreshCurrentStop();
+    }, 45_000);
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
       cancelled = true;
-      window.clearInterval(poll);
+      window.clearInterval(activePoll);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [allLines, directionsByLine, selectedStopByLine, selectedLine, selectedDir, selectedStopId]);
+  }, [activeView, activeGoTrip, allLines, selectedLine, selectedDir, selectedStopId]);
 
   // Compute live IDFM PRIM departures merged with service fallback
   const departuresByLine = useMemo(() => {

@@ -389,13 +389,16 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({
     now,
   ]);
 
-  // Fetch live IDFM departures for searched origin leg(s) every 30s when in 'now' mode
+  // Fetch live IDFM departures for searched origin leg(s) every 45s when visible in 'now' mode
   useEffect(() => {
     if (timeMode !== 'now' || !originName || !destName || tripOptions.length === 0) return;
     let cancelled = false;
 
     const legs = tripOptions.map((o) => o.firstLeg);
     const load = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
       const updates = await Promise.all(
         legs.map(async (leg) => {
           const res = await fetchIdfmDepartures(leg.line, leg.originStop.id, leg.directionIndex);
@@ -409,19 +412,31 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({
       setLiveByLegKey((prev) => {
         const next = { ...prev };
         for (const { key, res } of updates) {
-          if (res.configured) {
-            next[key] = res.departures;
+          if (!res.configured) continue;
+          if (res.errorStatus === 429 && prev[key] && prev[key].length > 0) {
+            continue;
           }
+          next[key] = res.departures;
         }
         return next;
       });
     };
 
-    load();
-    const timer = window.setInterval(load, 30_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void load();
+      }
+    };
+
+    void load();
+    const timer = window.setInterval(() => {
+      void load();
+    }, 45_000);
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [timeMode, originName, destName, tripOptions.length]);
 

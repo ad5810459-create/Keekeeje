@@ -21,6 +21,7 @@ export interface IdfmStopResponse {
   configured: boolean;
   live: boolean;
   fetchedAt?: number;
+  errorStatus?: number;
   departures: IdfmVisitPayload[];
 }
 
